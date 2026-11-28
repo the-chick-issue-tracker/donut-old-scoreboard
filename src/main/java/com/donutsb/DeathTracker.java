@@ -1,6 +1,6 @@
 package com.donutsb;
 
-import net.minecraft.client.Minecraft;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.gui.screens.DeathScreen;
 
 /** Counts deaths locally: +1 each time the death screen opens. */
@@ -9,17 +9,16 @@ public final class DeathTracker {
 
     private DeathTracker() {}
 
-    public static void tick(Minecraft mc) {
-        if (mc.screen instanceof DeathScreen) {
-            if (!inDeath) {
+    public static void register() {
+        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            if (screen instanceof DeathScreen && !inDeath) {
                 inDeath = true;
-                if (SidebarRenderer.isDonutServer(mc)) {
+                ScreenEvents.remove(screen).register(s -> inDeath = false);
+                if (SidebarRenderer.isDonutServer(client)) {
                     Config.get().deaths++;
                     Config.save();
                 }
             }
-        } else {
-            inDeath = false;
-        }
+        });
     }
 }
