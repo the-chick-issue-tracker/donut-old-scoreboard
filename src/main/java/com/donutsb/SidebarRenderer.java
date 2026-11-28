@@ -1,6 +1,6 @@
 package com.donutsb;
 
-import net.minecraft.Util;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -60,8 +60,8 @@ public final class SidebarRenderer {
             raw.add(PlayerTeam.formatNameForTeam(team, e.ownerName()));
         }
 
-        if (cfg.debugDump && Util.getMillis() - lastDump > 5000) {
-            lastDump = Util.getMillis();
+        if (cfg.debugDump && System.currentTimeMillis() - lastDump > 5000) {
+            lastDump = System.currentTimeMillis()
             DonutScoreboardClient.LOGGER.info("Sidebar title: '{}'", obj.getDisplayName().getString());
             for (int i = 0; i < raw.size(); i++) {
                 String s = raw.get(i).getString();
