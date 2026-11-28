@@ -14,8 +14,7 @@ public class DonutScoreboardClient implements ClientModInitializer {
     public void onInitializeClient() {
         Config.load();
 
-        ClientTickEvents.END_CLIENT_TICK.register(DeathTracker::tick);
-
+        DeathTracker.register();
         // Wrap the vanilla sidebar: draw ours when it applies, otherwise let vanilla draw.
         HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, original -> (graphics, deltaTracker) -> {
             if (!SidebarRenderer.render(graphics)) {
