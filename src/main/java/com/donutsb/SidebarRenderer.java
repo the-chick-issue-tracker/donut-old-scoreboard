@@ -1,6 +1,5 @@
 package com.donutsb;
 
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -37,6 +36,7 @@ public final class SidebarRenderer {
 
     /** @return true if we drew the sidebar (vanilla must then be skipped). */
     public static boolean render(GuiGraphicsExtractor g) {
+        Config.reloadIfChanged();
         Minecraft mc = Minecraft.getInstance();
         Config cfg = Config.get();
         if (!cfg.enabled || mc.level == null || mc.player == null) return false;
@@ -81,14 +81,18 @@ public final class SidebarRenderer {
         if (rows.size() < 4) return false;
 
         int cMoney = Config.color(cfg.moneyColor, 0x55FF55);
+        int cMoneyIcon = Config.color(cfg.moneyIconColor, 0x55FF55);
         int cShards = Config.color(cfg.shardsColor, 0xB44DFF);
         int cKills = Config.color(cfg.killsColor, 0xFF3B3B);
         int cDeaths = Config.color(cfg.deathsColor, 0xFF9A1F);
         int cPlay = Config.color(cfg.playtimeColor, 0xFFD83B);
         int cLabel = Config.color(cfg.labelColor, 0xFFFFFF);
 
+        Row money = rows.get(0);
+        money = new Row(money.icon(), money.iconStyle().withColor(cMoneyIcon), money.value());
+
         List<Component> out = new ArrayList<>();
-        out.add(build(rows.get(0), "Money", cLabel, cMoney));
+        out.add(build(money, "Money", cLabel, cMoney));
         out.add(build(rows.get(1), "Shards", cLabel, cShards));
         out.add(build(rows.get(2), "Kills", cLabel, cKills));
         if (cfg.showDeaths) {
@@ -116,7 +120,7 @@ public final class SidebarRenderer {
         Component title = Component.literal(cfg.title).withStyle(
                 Style.EMPTY.withColor(Config.color(cfg.titleColor, 0x2F9BFF)).withBold(cfg.titleBold));
 
-        draw(g, mc.font, title, out, cfg.showBackground);
+        draw(g, mc.font, title, out, cfg);
         return true;
     }
 
@@ -153,28 +157,37 @@ public final class SidebarRenderer {
         return c;
     }
 
-    private static void draw(GuiGraphicsExtractor g, Font font, Component title, List<Component> lines, boolean bg) {
-        final int lh = 9;
+    private static void draw(GuiGraphicsExtractor g, Font font, Component title,
+                             List<Component> lines, Config cfg) {
+        final int fh = 9; // font height
+        int lh = Math.max(fh, Math.min(30, cfg.lineHeight));
+        int gap = Math.max(0, Math.min(30, cfg.titleGap));
+        int extra = Math.max(0, Math.min(200, cfg.extraWidth));
+
         int maxW = font.width(title);
         for (Component c : lines) maxW = Math.max(maxW, font.width(c));
+        int panelW = maxW + extra;
 
         int bodyH = lines.size() * lh;
-        int bottom = g.guiHeight() / 2 + bodyH / 3;
+        int bottom = g.guiHeight() / 2 + bodyH / 3 + cfg.offsetY;
         int top = bottom - bodyH;
-        int right = g.guiWidth() - 3;
-        int left = right - maxW;
+        int right = g.guiWidth() - 3 + cfg.offsetX;
+        int left = right - panelW;
 
-        if (bg) {
-            g.fill(left - 2, top - lh - 1, right + 2, top - 1, 0x66000000);
-            g.fill(left - 2, top - 1, right + 2, bottom, 0x4C000000);
+        int titleY = top - gap - fh;
+
+        if (cfg.showBackground) {
+            g.fill(left - 2, titleY - 1, right + 2, titleY + fh, 0x66000000);
+            g.fill(left - 2, titleY + fh, right + 2, bottom, 0x4C000000);
         }
 
-        int titleX = left + maxW / 2 - font.width(title) / 2;
-        g.text(font, title, titleX, top - lh, 0xFFFFFFFF, false);
+        int titleX = left + panelW / 2 - font.width(title) / 2;
+        g.text(font, title, titleX, titleY, 0xFFFFFFFF, false);
 
-        int y = top;
+        int textX = left + extra / 2;
+        int y = top + (lh - fh) / 2;
         for (Component c : lines) {
-            g.text(font, c, left, y, 0xFFFFFFFF, false);
+            g.text(font, c, textX, y, 0xFFFFFFFF, false);
             y += lh;
         }
     }
