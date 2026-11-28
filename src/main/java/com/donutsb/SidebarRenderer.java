@@ -61,7 +61,7 @@ public final class SidebarRenderer {
         }
 
         if (cfg.debugDump && System.currentTimeMillis() - lastDump > 5000) {
-            lastDump = System.currentTimeMillis()
+            lastDump = System.currentTimeMillis();
             DonutScoreboardClient.LOGGER.info("Sidebar title: '{}'", obj.getDisplayName().getString());
             for (int i = 0; i < raw.size(); i++) {
                 String s = raw.get(i).getString();
